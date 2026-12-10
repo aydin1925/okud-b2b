@@ -1,11 +1,9 @@
-const fs = require('fs');
-const path = require('path');
 const DocumentModel = require('../models/DocumentModel');
+const DocumentFileModel = require('../models/DocumentFileModel');
 const DriverProfileModel = require('../models/DriverProfileModel');
 const VehicleProfileModel = require('../models/VehicleProfileModel');
 const HostessProfileModel = require('../models/HostessProfileModel');
 const FleetConnectionModel = require('../models/FleetConnectionModel');
-const { DOCUMENTS_DIR } = require('../config/upload');
 const DriverProfileService = require('./DriverProfileService');
 const VehicleProfileService = require('./VehicleProfileService');
 const HostessProfileService = require('./HostessProfileService');
@@ -22,26 +20,23 @@ async function uploadDriverDocument({ file, document_type, expires_at }, userId)
   if (!file) throw new Error('Dosya seçilmedi');
 
   if (!DRIVER_DOCUMENT_TYPES.includes(document_type)) {
-    safeUnlink(file.path);
     throw new Error('Geçersiz belge türü');
   }
 
   const driverProfile = await DriverProfileModel.findByUserId(userId);
   if (!driverProfile) {
-    safeUnlink(file.path);
     throw new Error('Önce şoför profilini oluşturmalısın');
   }
 
-  validateExpiresAt(expires_at, file.path);
+  validateExpiresAt(expires_at);
 
-  const documentId = await DocumentModel.create({
+  const documentId = await DocumentModel.createWithFile({
     owner_type: OWNER_TYPES.DRIVER_PROFILE,
     owner_id: driverProfile.id,
     document_type,
-    file_path: file.path,
     original_filename: file.originalname,
     mime_type: file.mimetype,
-    file_size: file.size,
+    buffer: file.buffer,
     expires_at: expires_at || null,
     uploaded_by: userId,
   });
@@ -53,30 +48,26 @@ async function uploadVehicleDocument({ file, document_type, expires_at, vehicleI
   if (!file) throw new Error('Dosya seçilmedi');
 
   if (!VEHICLE_DOCUMENT_TYPES.includes(document_type)) {
-    safeUnlink(file.path);
     throw new Error('Geçersiz belge türü');
   }
 
   const vehicle = await VehicleProfileModel.findById(vehicleId);
   if (!vehicle) {
-    safeUnlink(file.path);
     throw new Error('Araç bulunamadı');
   }
   if (vehicle.owner_user_id !== userId) {
-    safeUnlink(file.path);
     throw new Error('Bu araca belge yükleme yetkin yok');
   }
 
-  validateExpiresAt(expires_at, file.path);
+  validateExpiresAt(expires_at);
 
-  const documentId = await DocumentModel.create({
+  const documentId = await DocumentModel.createWithFile({
     owner_type: OWNER_TYPES.VEHICLE_PROFILE,
     owner_id: vehicle.id,
     document_type,
-    file_path: file.path,
     original_filename: file.originalname,
     mime_type: file.mimetype,
-    file_size: file.size,
+    buffer: file.buffer,
     expires_at: expires_at || null,
     uploaded_by: userId,
   });
@@ -88,30 +79,26 @@ async function uploadHostessDocument({ file, document_type, expires_at, hostessI
   if (!file) throw new Error('Dosya seçilmedi');
 
   if (!HOSTESS_DOCUMENT_TYPES.includes(document_type)) {
-    safeUnlink(file.path);
     throw new Error('Geçersiz belge türü');
   }
 
   const hostess = await HostessProfileModel.findById(hostessId);
   if (!hostess) {
-    safeUnlink(file.path);
     throw new Error('Hostes bulunamadı');
   }
   if (hostess.managed_by_user_id !== userId) {
-    safeUnlink(file.path);
     throw new Error('Bu hosteşe belge yükleme yetkin yok');
   }
 
-  validateExpiresAt(expires_at, file.path);
+  validateExpiresAt(expires_at);
 
-  const documentId = await DocumentModel.create({
+  const documentId = await DocumentModel.createWithFile({
     owner_type: OWNER_TYPES.HOSTESS_PROFILE,
     owner_id: hostess.id,
     document_type,
-    file_path: file.path,
     original_filename: file.originalname,
     mime_type: file.mimetype,
-    file_size: file.size,
+    buffer: file.buffer,
     expires_at: expires_at || null,
     uploaded_by: userId,
   });
@@ -174,9 +161,11 @@ async function canViewDocument(doc, viewer) {
 }
 
 /**
- * Yetkili görüntüleme için belgenin diskteki güvenli yolunu döndürür.
- * Yetkisizse veya dosya yoksa hata fırlatır.
- * path.basename ile çözülür → path traversal imkansız + sunucu taşınsa da çalışır.
+ * Yetkili görüntüleme için belgenin baytlarını döndürür.
+ * Yetkisizse veya baytlar yoksa hata fırlatır.
+ *
+ * Dosya artık diskte değil, veritabanında parçalı duruyor. Yol birleştirme
+ * olmadığı için path traversal diye bir risk de kalmadı.
  */
 async function getFileForViewer(documentId, viewer) {
   const doc = await DocumentModel.findById(documentId);
@@ -185,19 +174,20 @@ async function getFileForViewer(documentId, viewer) {
   const allowed = await canViewDocument(doc, viewer);
   if (!allowed) throw new Error('Bu belgeyi görme yetkin yok');
 
-  // DB'deki file_path'in sadece dosya adını al, DOCUMENTS_DIR ile birleştir.
-  // Bu sayede başka makinede kaydedilmiş absolute path bile olsa güvenli çözülür.
-  const filename = path.basename(doc.file_path);
-  const absolutePath = path.join(DOCUMENTS_DIR, filename);
+  const buffer = await DocumentFileModel.readFile(documentId);
+  if (!buffer) throw new Error('Dosya sunucuda bulunamadı');
 
-  if (!fs.existsSync(absolutePath)) {
-    throw new Error('Dosya sunucuda bulunamadı');
+  // Bütünlük kontrolü: parçalar eksik ya da bozuk birleşmişse belgeyi sunma.
+  // Onaylanmış bir belgenin sessizce bozulması, denetimin dayandığı kaydın
+  // artık yüklenen dosya olmadığı anlamına gelir.
+  if (doc.file_sha256 && DocumentFileModel.sha256(buffer) !== doc.file_sha256) {
+    throw new Error('Belge bütünlüğü doğrulanamadı');
   }
 
   return {
-    absolutePath,
+    buffer,
     mimeType: doc.mime_type || 'application/octet-stream',
-    filename: doc.original_filename || filename,
+    filename: doc.original_filename || `belge-${documentId}`,
   };
 }
 
@@ -259,23 +249,17 @@ async function triggerOwnerRecompute(doc) {
   }
 }
 
-function validateExpiresAt(expires_at, filePath) {
+// Dosya diske yazılmadığı için hata halinde temizlenecek bir artık yok:
+// kayıt açılmadan fırlatılan hata, hiçbir iz bırakmaz.
+function validateExpiresAt(expires_at) {
   if (!expires_at) return;
   const d = new Date(expires_at);
   if (isNaN(d.getTime())) {
-    safeUnlink(filePath);
     throw new Error('Geçersiz son geçerlilik tarihi');
   }
   if (d < new Date()) {
-    safeUnlink(filePath);
     throw new Error('Son geçerlilik tarihi bugünden önce olamaz');
   }
-}
-
-function safeUnlink(filePath) {
-  fs.unlink(filePath, (err) => {
-    if (err) console.error('Dosya silinemedi:', filePath, err.message);
-  });
 }
 
 module.exports = {

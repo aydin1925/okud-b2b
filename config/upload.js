@@ -1,12 +1,6 @@
 const multer = require('multer');
-const path = require('path');
-const fs = require('fs');
-const crypto = require('crypto');
-
-const UPLOAD_ROOT = path.join(__dirname, '..', 'uploads');
-const DOCUMENTS_DIR = path.join(UPLOAD_ROOT, 'documents');
-
-fs.mkdirSync(DOCUMENTS_DIR, { recursive: true });
+const renderError = require('../utils/renderError');
+const { safeBackLink } = require('./rateLimit');
 
 const ALLOWED_MIME_TYPES = [
   'image/jpeg',
@@ -17,16 +11,10 @@ const ALLOWED_MIME_TYPES = [
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
 
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, DOCUMENTS_DIR);
-  },
-  filename: function (req, file, cb) {
-    const ext = path.extname(file.originalname).toLowerCase();
-    const random = crypto.randomBytes(16).toString('hex');
-    cb(null, `${Date.now()}_${random}${ext}`);
-  },
-});
+// Dosya diske değil belleğe alınır; baytlar oradan veritabanına yazılır.
+// Barındırma ortamında proje klasörü her deploy'da yeniden kurulduğu için
+// diskte kalıcı dosya tutulamıyor (bkz. migrations/031).
+const storage = multer.memoryStorage();
 
 function fileFilter(req, file, cb) {
   if (ALLOWED_MIME_TYPES.includes(file.mimetype)) {
@@ -63,37 +51,39 @@ function sniffType(buf) {
   return null;
 }
 
-// documentUpload.single(...) SONRASINDA çalışır. req.file diske yazılmıştır;
-// ilk 12 baytı okuyup imzayı doğrular, uymuyorsa dosyayı siler ve hata döner.
+// documentUpload.single(...) SONRASINDA çalışır. req.file.buffer bellekte;
+// ilk 12 baytına bakıp imzayı doğrular, uymuyorsa isteği reddeder.
+// Dosya diske yazılmadığı için temizlenecek bir artık da yok.
 function verifyUploadedFile(req, res, next) {
   if (!req.file) return next(); // dosya yoksa (opsiyonel yükleme) devam
-  let fd;
-  try {
-    const buf = Buffer.alloc(12);
-    fd = fs.openSync(req.file.path, 'r');
-    fs.readSync(fd, buf, 0, 12, 0);
-    fs.closeSync(fd); fd = null;
 
-    const real = sniffType(buf);
-    if (!real || !ALLOWED_MIME_TYPES.includes(real)) {
-      fs.unlink(req.file.path, () => {});
-      return res.status(400).send(
-        `Dosya içeriği geçersiz. Sadece gerçek JPG, PNG, WEBP veya PDF kabul edilir. ` +
-        `<a href="${req.get('Referer') || '/'}">Geri dön</a>`
-      );
-    }
-    next();
-  } catch (err) {
-    if (fd) { try { fs.closeSync(fd); } catch (_) {} }
-    if (req.file) fs.unlink(req.file.path, () => {});
-    return res.status(400).send('Dosya doğrulanamadı. Lütfen tekrar deneyin.');
+  const buf = req.file.buffer;
+  if (!buf || buf.length < 12) {
+    return renderError(res, {
+      status: 400,
+      message: 'Dosya okunamadı veya boş. Lütfen tekrar deneyin.',
+      backUrl: safeBackLink(req),
+    });
   }
+
+  const real = sniffType(buf);
+  if (!real || !ALLOWED_MIME_TYPES.includes(real)) {
+    return renderError(res, {
+      status: 400,
+      message: 'Dosya içeriği geçersiz. Sadece gerçek JPG, PNG, WEBP veya PDF kabul edilir.',
+      backUrl: safeBackLink(req),
+    });
+  }
+
+  // İstemcinin bildirdiği tür yerine gerçek tür kaydedilsin: görüntülerken
+  // Content-Type olarak bu değer dönüyor.
+  req.file.mimetype = real;
+  next();
 }
 
 module.exports = {
   documentUpload,
   verifyUploadedFile,
-  DOCUMENTS_DIR,
   MAX_FILE_SIZE_BYTES,
   ALLOWED_MIME_TYPES,
 };

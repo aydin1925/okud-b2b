@@ -78,7 +78,8 @@ boş bırakırsan kayıt/şifre sıfırlama akışları mail adımında hata ver
 | `npm run migrate` | bekleyen migration'ları uygular, `_migrations` tablosuna yazar |
 | `npm run scan` | gece taramasını elle tetikler (süresi dolan belgeler → bildirim) |
 | `node scripts/make-superadmin.js <email>` | hesabı süperadmin yapar (`--revoke`, `--list`) |
-| `./scripts/backup.sh` | DB dökümü + `uploads/` arşivi (Linux, cron'a verilir) |
+| `./scripts/backup.sh` | Veritabanı dökümü (Linux, cron'a verilir — belgeler de DB'de) |
+| `node scripts/migrate-uploads-to-db.js` | eski `uploads/` dosyalarını veritabanına taşır (tek seferlik) |
 | `node scripts/make-demo-files.js` | demo için örnek belge PDF'lerini üretir (`demo-dosyalar/`, git'te değil) |
 | `node scripts/seed-demo.js --yes` | **tüm veriyi siler**, demo senaryosunu kurar — önce üstteki komut çalışmalı |
 | `npm test` | testleri koşar (çalışan bir MySQL gerekir) |
@@ -148,7 +149,7 @@ migrations/ (29)   Sürümlü şema değişiklikleri
 - Test kapsamı dar: yalnızca üç kritik iş kuralı (yukarı bak), HTTP katmanı test edilmiyor
 - `cdn.tailwindcss.com` kullanılıyor; Tailwind bu CDN'i üretim için önermiyor
 - KVKK metinleri taslak halinde ([KVKK_SAKLAMA_POLITIKASI.md](KVKK_SAKLAMA_POLITIKASI.md), `/gizlilik`) — hukuki inceleme bekliyor
-- Saklama süresi dolan verileri silen bir mekanizma yok; `deleted_at` işaretlemesi dosyayı diskten kaldırmıyor
+- Saklama süresi dolan verileri silen otomatik bir mekanizma yok; soft delete KVKK anlamında imha sayılmıyor
 
 ---
 

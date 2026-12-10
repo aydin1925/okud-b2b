@@ -85,6 +85,7 @@ const adminWebRoutes = require('./routes/web/admin.routes');
 const authApiRoutes = require('./routes/api/v1/auth.routes');
 
 const documentExpiryJob = require('./jobs/documentExpiryJob');
+const internalRoutes = require('./routes/internal.routes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -161,6 +162,12 @@ app.use(session({
         maxAge: 1000 * 60 * 60 * 8,   // 8 saat
     },
 }));
+
+// Dış zamanlayıcı ucu — CSRF'ten ÖNCE bağlanır.
+// Çağıran bir tarayıcı değil, sunucu tarafı bir cron işi: oturumu ve dolayısıyla
+// CSRF token'ı yok. Kendi kimlik doğrulaması var (CRON_SECRET, sabit süreli
+// karşılaştırma) ve CRON_SECRET tanımlı değilse uç hiç açılmıyor.
+app.use('/internal', internalRoutes);
 
 // CSRF — /api hariç tüm state-değiştiren isteklerde doğrula + her render'a token bırak.
 app.use(csrfProtection);

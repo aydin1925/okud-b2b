@@ -1,4 +1,5 @@
 const db = require('../config/db');
+const DocumentFileModel = require('./DocumentFileModel');
 
 async function findByOwner(owner_type, owner_id) {
   const [rows] = await db.query(
@@ -29,35 +30,55 @@ async function findById(id) {
   return rows[0] || null;
 }
 
-async function create({
+/**
+ * Belge kaydını ve dosya baytlarını birlikte yazar.
+ *
+ * Transaction şart: satır yazılıp baytlar yazılamazsa, kullanıcıya "yüklendi"
+ * denmiş ama açılmayan bir belge kalır — üstelik moderatör onayına da düşer.
+ * İkisi birlikte olur ya da hiçbiri olmaz.
+ */
+async function createWithFile({
   owner_type,
   owner_id,
   document_type,
-  file_path,
   original_filename,
   mime_type,
-  file_size,
   expires_at,
   uploaded_by,
+  buffer,
 }) {
-  const [result] = await db.query(
-    `INSERT INTO documents
-       (owner_type, owner_id, document_type, file_path, original_filename,
-        mime_type, file_size, expires_at, uploaded_by)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [
-      owner_type,
-      owner_id,
-      document_type,
-      file_path,
-      original_filename,
-      mime_type,
-      file_size,
-      expires_at || null,
-      uploaded_by,
-    ]
-  );
-  return result.insertId;
+  const conn = await db.getConnection();
+  try {
+    await conn.beginTransaction();
+
+    const [result] = await conn.query(
+      `INSERT INTO documents
+         (owner_type, owner_id, document_type, file_path, original_filename,
+          mime_type, file_size, file_sha256, expires_at, uploaded_by)
+       VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?)`,
+      [
+        owner_type,
+        owner_id,
+        document_type,
+        original_filename,
+        mime_type,
+        buffer.length,
+        DocumentFileModel.sha256(buffer),
+        expires_at || null,
+        uploaded_by,
+      ]
+    );
+
+    await DocumentFileModel.writeChunks(conn, result.insertId, buffer);
+
+    await conn.commit();
+    return result.insertId;
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
+  }
 }
 
 async function findAllPending() {
@@ -108,4 +129,4 @@ async function findAllVerifiedWithExpiry() {
   return rows;
 }
 
-module.exports = { findByOwner, findLatestByType, findById, create, findAllPending, verify, reject, findAllVerifiedWithExpiry };
+module.exports = { findByOwner, findLatestByType, findById, createWithFile, findAllPending, verify, reject, findAllVerifiedWithExpiry };

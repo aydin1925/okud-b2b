@@ -27,6 +27,7 @@ const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcrypt');
 const db = require('../config/db');
+const DocumentFileModel = require('../models/DocumentFileModel');
 const DriverProfileService = require('../services/DriverProfileService');
 const VehicleProfileService = require('../services/VehicleProfileService');
 const { DOCUMENT_TYPES, OWNER_TYPES } = require('../utils/constants');
@@ -60,7 +61,6 @@ const DEMO_UPLOADS = [
   DOCUMENT_TYPES.INSPECTION_REPORT,
 ];
 const DEMO_FILES_DIR = path.join(__dirname, '..', 'demo-dosyalar');
-const DOCUMENTS_DIR = path.join(__dirname, '..', 'uploads', 'documents');
 
 const ROLE_COMPANY_ADMIN = 1;
 
@@ -69,6 +69,8 @@ const TABLES_TO_CLEAR = [
   'contract_acceptances',
   'notifications',
   'audit_logs',
+  // documents'tan ÖNCE gelmeli: belge baytları documents'a FK ile bağlı.
+  'document_file_chunks',
   'documents',
   'fleet_connections',
   'connection_requests',
@@ -151,22 +153,21 @@ async function createVehicleProfile({ userId, plate, brand, model, year, type, c
   return r.insertId;
 }
 
-// Örnek dosyayı uploads klasörüne kopyalayıp belge kaydı oluşturur.
+// Örnek dosyayı okuyup belge kaydını ve baytlarını veritabanına yazar.
+// Dosya diske kopyalanmaz: belgeler migration 031'den beri veritabanında duruyor.
 async function addDocument({ ownerType, ownerId, documentType, sourceFile, expiresAt, uploadedBy, verifiedBy }) {
-  const src = path.join(DEMO_FILES_DIR, sourceFile);
-  const stored = `${Date.now()}_${Math.random().toString(16).slice(2, 18)}${path.extname(sourceFile)}`;
-  const target = path.join(DOCUMENTS_DIR, stored);
-  fs.mkdirSync(DOCUMENTS_DIR, { recursive: true });
-  fs.copyFileSync(src, target);
+  const buffer = fs.readFileSync(path.join(DEMO_FILES_DIR, sourceFile));
 
   const [r] = await db.query(
     `INSERT INTO documents
        (owner_type, owner_id, document_type, file_path, original_filename, mime_type, file_size,
-        expires_at, verification_status, verified_by, verified_at, uploaded_by)
-     VALUES (?, ?, ?, ?, ?, 'application/pdf', ?, ?, 'verified', ?, NOW(), ?)`,
-    [ownerType, ownerId, documentType, target, sourceFile, fs.statSync(target).size,
-     expiresAt, verifiedBy, uploadedBy]
+        file_sha256, expires_at, verification_status, verified_by, verified_at, uploaded_by)
+     VALUES (?, ?, ?, NULL, ?, 'application/pdf', ?, ?, ?, 'verified', ?, NOW(), ?)`,
+    [ownerType, ownerId, documentType, sourceFile, buffer.length,
+     DocumentFileModel.sha256(buffer), expiresAt, verifiedBy, uploadedBy]
   );
+
+  await DocumentFileModel.writeChunks(db, r.insertId, buffer);
   return r.insertId;
 }
 

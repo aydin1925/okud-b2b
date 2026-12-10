@@ -51,7 +51,10 @@ async function viewFile(req, res) {
     res.setHeader('Content-Type', file.mimeType);
     // inline → tarayıcıda aç; indirilmek istenirse kullanıcı kaydeder
     res.setHeader('Content-Disposition', `inline; filename*=UTF-8''${encodeURIComponent(file.filename)}`);
-    res.sendFile(file.absolutePath);
+    res.setHeader('Content-Length', file.buffer.length);
+    // Belgeler kişisel veri: ara sunucular ve tarayıcı önbelleğe almasın.
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.send(file.buffer);
   } catch (err) {
     renderError(res, {
       status: 403,
