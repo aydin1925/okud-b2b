@@ -10,7 +10,7 @@
     "node": ">=18.0.0"
   },
   "overrides": {
-    "mysql2": "^3.23.2"
+    "mysql2": "^3.26.5"
   },
   "scripts": {
     "start": "node server.js",
