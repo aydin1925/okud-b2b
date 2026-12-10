@@ -85,10 +85,10 @@ async function notifyDocumentExpiring(doc, ownerUser, thresholdDays) {
     }
     const label = DOCUMENT_TYPE_LABELS[doc.document_type] || doc.document_type;
     const urgent = thresholdDays <= 7;
-    const title = `${urgent ? 'ACİL - ' : ''}${label} belgen ${thresholdDays} günden az bir sürede doluyor`;
+    const title = `${urgent ? 'ACİL - ' : ''}${label} ${thresholdDays} günden az bir sürede doluyor`;
     const message =
      `Merhaba ${ownerUser.first_name}, \n\n` +
-     `${label} belgenin son geçerlilik tarihi: ${doc.expires_at}. \n` +
+     `${label} için son geçerlilik tarihi: ${doc.expires_at}. \n` +
      `Belgeyi yenileyip yeni versiyonunu sisteme yüklemen gerekiyor. ` +
      `Aksi halde süresi dolduğunda profilin otomatik pasife düşecek.\n\n` +
      `— Filoskope`;
@@ -121,10 +121,10 @@ async function notifyDocumentExpired(doc, ownerUser) {
   }
 
   const label = DOCUMENT_TYPE_LABELS[doc.document_type] || doc.document_type;
-  const title = `${label} belgenin süresi doldu`;
+  const title = `${label} geçerliliğini yitirdi`;
   const message =
     `Merhaba ${ownerUser.first_name},\n\n` +
-    `${label} belgenin son geçerlilik tarihi (${doc.expires_at}) geçti. ` +
+    `${label} için son geçerlilik tarihi (${doc.expires_at}) geçti. ` +
     `Profilin "belge bekleniyor" durumuna düşürüldü ve yeni bir kuruma bağlanamayacaksın.\n` +
     `Yenilenmiş belgeyi sisteme yükledikten ve moderatör onayını aldıktan sonra profilin tekrar aktif olur.\n\n` +
     `— Filoskope`;
@@ -172,11 +172,11 @@ async function notifyCompanyManagersDocExpiring(doc, ownerUser, thresholdDays) {
       );
       if (already) continue;
 
-      const title = `${urgent ? 'ACİL - ' : ''}Filondaki ${label.toLowerCase()} belgesi ${thresholdDays} gün içinde doluyor`;
+      const title = `${urgent ? 'ACİL - ' : ''}Filonda ${label} ${thresholdDays} gün içinde doluyor`;
       const message =
         `Merhaba ${mgr.first_name},\n\n` +
-        `${company.name} filondaki ${ownerLabel(doc, ownerUser)} için ${label} belgesinin ` +
-        `son geçerlilik tarihi ${doc.expires_at}. \n` +
+        `${company.name} filondaki ${ownerLabel(doc, ownerUser)} için yüklenen ${label}, ` +
+        `${doc.expires_at} tarihinde doluyor. \n` +
         `Belge yenilenmezse süresi dolduğunda ilgili şoför/araç filondan otomatik olarak pasife düşer. ` +
         `Filo panelinden takip edebilirsin.\n\n` +
         `— Filoskope`;
@@ -215,11 +215,11 @@ async function notifyCompanyManagersDocExpired(doc, ownerUser) {
       );
       if (already) continue;
 
-      const title = `Filondaki ${label.toLowerCase()} belgesinin süresi doldu`;
+      const title = `Filonda ${label} geçerliliğini yitirdi`;
       const message =
         `Merhaba ${mgr.first_name},\n\n` +
-        `${company.name} filondaki ${ownerLabel(doc, ownerUser)} için ${label} belgesinin ` +
-        `son geçerlilik tarihi (${doc.expires_at}) geçti. ` +
+        `${company.name} filondaki ${ownerLabel(doc, ownerUser)} için yüklenen ${label}, ` +
+        `${doc.expires_at} tarihinde süresini doldurdu. ` +
         `İlgili profil "belge bekleniyor" durumuna düşürüldü ve operasyonel filoda görünmüyor.\n\n` +
         `— Filoskope`;
 
