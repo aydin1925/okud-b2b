@@ -336,7 +336,15 @@ const AUDIT_ACTIONS = {
   AUTH_LOGIN:           'auth.login',
   AUTH_PASSWORD_CHANGE: 'auth.password_change',
   AUTH_EMAIL_VERIFY:    'auth.email_verify',
+  AUTH_LOCKOUT:         'auth.lockout',
 };
+
+// Hesap bazlı giriş kilidi politikası (bkz. migrations/029, AuthService.login).
+// Kaç ardışık hatadan sonra ve ne kadar süre kilitlenir.
+// Süre kısa tutuldu: uzun kilit, saldırganın bir kullanıcıyı kasten
+// hizmet dışı bırakmasına (DoS) dönüşür.
+const LOGIN_MAX_FAILED_ATTEMPTS = 5;
+const LOGIN_LOCK_MINUTES = 15;
 
 const AUDIT_ACTION_LABELS = {
   'document.verify':       'Belge onaylandı',
@@ -355,6 +363,7 @@ const AUDIT_ACTION_LABELS = {
   'auth.login':            'Giriş yapıldı',
   'auth.password_change':  'Şifre değiştirildi',
   'auth.email_verify':     'E-posta doğrulandı',
+  'auth.lockout':          'Hesap geçici olarak kilitlendi',
 };
 
 module.exports = {
@@ -388,4 +397,6 @@ module.exports = {
   TOKEN_TTL_MINUTES,
   AUDIT_ACTIONS,
   AUDIT_ACTION_LABELS,
+  LOGIN_MAX_FAILED_ATTEMPTS,
+  LOGIN_LOCK_MINUTES,
 };
