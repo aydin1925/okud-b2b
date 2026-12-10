@@ -31,9 +31,9 @@ bakımından veri sorumlusu Filoskope'tur.
 | Hesap bilgileri (ad, soyad, e-posta, şifre özeti) | `users` | Hayır |
 | Şoför kimlik bilgileri (T.C. no, doğum tarihi, telefon) | `driver_profiles` | Hayır |
 | Araç bilgileri (plaka, şasi, teknik) | `vehicle_profiles` | Hayır |
-| Ehliyet, SRC, mesleki yeterlilik, hayat boyu öğrenim | `documents` + `uploads/` | Hayır |
-| **Sağlık raporu, psikoteknik rapor** | `documents` + `uploads/` | **Evet** (sağlık verisi) |
-| **Adli sicil kaydı** | `documents` + `uploads/` | **Evet** (ceza mahkûmiyeti) |
+| Ehliyet, SRC, mesleki yeterlilik, hayat boyu öğrenim | `documents` + `document_file_chunks` | Hayır |
+| **Sağlık raporu, psikoteknik rapor** | `documents` + `document_file_chunks` | **Evet** (sağlık verisi) |
+| **Adli sicil kaydı** | `documents` + `document_file_chunks` | **Evet** (ceza mahkûmiyeti) |
 | Sözleşme ve rıza kabulleri (metin kopyasıyla) | `contract_acceptances` | Hayır |
 | Denetim kayıtları (kim neyi onayladı/reddetti, IP) | `audit_logs` | Hayır |
 | Oturum kayıtları | `sessions` | Hayır |
@@ -66,8 +66,8 @@ silinmesi gerekir — `document_type` alanına göre ayrıştırılabilir
 | Ortam | Yöntem |
 |---|---|
 | Veritabanı kaydı | Satırın `DELETE` ile silinmesi; ispat için gerekli ise kişiyi tanımlayan alanların anonimleştirilmesi |
-| Yüklenen belge dosyası (`uploads/documents/`) | Dosyanın diskten silinmesi (`fs.unlink`) |
-| Yedekler | Yedek saklama süresi (14 gün) dolduğunda otomatik silinir — `scripts/backup.sh` |
+| Yüklenen belge dosyası | Belge satırı silindiğinde baytlar da silinir (`document_file_chunks`, ON DELETE CASCADE) |
+| Yedekler | Yedek saklama süresi dolduğunda silinir. Belgeler veritabanında olduğu için veritabanı yedeği onları da kapsar |
 | Loglar | Rotasyon süresi dolduğunda silinir — `pm2-logrotate` |
 
 **Soft delete imha değildir.** Sistemdeki `deleted_at` işaretlemesi kaydı kullanıcıdan
@@ -84,7 +84,7 @@ yazılmadı.**
 | Gereken | Durum |
 |---|---|
 | Süresi dolan belgelerin periyodik imhası | ❌ Yok. Hiçbir iş (job) saklama süresine göre silme yapmıyor |
-| Profil silindiğinde belge dosyalarının diskten kaldırılması | ❌ Yok. `deleted_at` işaretleniyor, `uploads/` altındaki dosya kalıyor |
+| Belge satırı silindiğinde baytların da silinmesi | ✅ Var — ON DELETE CASCADE (migration 031). Ancak soft delete hâlâ imha değil: `deleted_at` işaretlenen kayıt silinmiyor |
 | Özel nitelikli belgeler için ayrı/kısa süre | ❌ Yok. Tüm belgeler aynı muameleyi görüyor |
 | İlgili kişinin silme talebini karşılayacak akış | ❌ Yok. Talep elle, veritabanından karşılanır |
 | Açık rızanın geri alınması akışı | ❌ Yok. Kabul kaydı var, geri alma kaydı yok |
@@ -107,7 +107,7 @@ yürütülmelidir:
 
 1. Üyeliği sona ermiş şoför ve araçları listele.
 2. Özel nitelikli belgeleri (sağlık, psikoteknik, adli sicil) 6 ayı geçenlerden sil —
-   hem `documents` satırını hem `uploads/` altındaki dosyayı.
+   satırı silmek yeterli: baytlar FK zinciriyle birlikte gider.
 3. 2 yılı geçen diğer belgeleri aynı şekilde sil.
 4. Yapılan imhayı tarih, kapsam ve sorumluyla birlikte kayda geç.
 
