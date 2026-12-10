@@ -210,30 +210,50 @@ Taraflar, bu sözleşmeyi diledikleri zaman tek taraflı olarak sona erdirebilir
 Bu sözleşme, Araç Sahibi'nin elektronik ortamda kabul beyanı vermesiyle yürürlüğe girer ve fesih tarihine kadar geçerli kalır.`,
   },
   driver_kvkk: {
-    title: 'Şoför KVKK Aydınlatma Metni',
+    title: 'Şoför KVKK Aydınlatma Metni ve Açık Rıza Beyanı',
     content:
-`6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında, kurumumuza filo şoförü olarak katılmanız halinde işlenecek kişisel verileriniz hakkında sizi bilgilendiririz.
+`6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında, kurumumuza filo şoförü olarak katılmanız halinde işlenecek kişisel verileriniz hakkında sizi bilgilendiririz. Lütfen bu metni, özellikle 3. ve 6. maddeleri dikkatle okuyunuz.
 
 1. VERİ SORUMLUSU
-Filoya katıldığınız kurum, kişisel verileriniz için veri sorumlusu sıfatını taşır.
+Filoya katıldığınız kurum, kişisel verileriniz bakımından veri sorumlusudur. Kurumun unvanı, adresi ve iletişim bilgileri filo davetinde ve kurum profilinde yer alır. Filoskope platformu, bu verileri yalnızca kurum adına ve kurumun talimatı doğrultusunda saklayan ve işleyen "veri işleyen" sıfatıyla hareket eder.
 
-2. İŞLENEN VERİLER
-Ad-soyad, T.C. kimlik numarası, telefon numarası, doğum tarihi, ehliyet sınıfı ve yüklediğiniz belgeler (ehliyet, SRC) ile bu belgelerin geçerlilik tarihleri.
+2. İŞLENEN GENEL NİTELİKLİ VERİLER
+Ad-soyad, T.C. kimlik numarası, doğum tarihi, telefon numarası, e-posta adresi, ehliyet sınıfı; yüklediğiniz ehliyet, SRC belgesi, mesleki yeterlilik belgesi ve hayat boyu öğrenim belgesi ile bunların belge numaraları ve geçerlilik tarihleri; sisteme giriş kayıtları ve IP adresiniz.
 
-3. İŞLEME AMACI
-Filo yönetimi, operasyonel güvenlik, yasal yükümlülüklerin yerine getirilmesi ve belge geçerlilik sürelerinin takibi.
+3. İŞLENEN ÖZEL NİTELİKLİ VERİLER (AÇIK RIZA GEREKTİRİR)
+Aşağıdaki belgeler KVKK madde 6 anlamında ÖZEL NİTELİKLİ kişisel veri içerir ve yalnızca açık rızanızla işlenir:
+  a) Sağlık raporu ve psikoteknik değerlendirme raporu — sağlık verisi niteliğindedir.
+  b) Adli sicil (sabıka) kaydı — ceza mahkûmiyeti ve güvenlik tedbirlerine ilişkin veri niteliğindedir.
+Bu belgeler, yolcu taşımacılığında sürücü uygunluğunun mevzuata göre denetlenmesi amacıyla istenmektedir. Bu belgeleri sisteme yüklemeniz ve aşağıdaki rıza beyanını onaylamanız, bunların işlenmesine açık rıza verdiğiniz anlamına gelir.
 
-4. HUKUKİ SEBEP
-Sözleşmenin kurulması ve ifası, yasal yükümlülük, meşru menfaat.
+4. İŞLEME AMACI
+Filo yönetimi; şoför uygunluğunun ve belge geçerliliğinin denetimi; belge süresi dolmadan önce uyarı gönderilmesi; hizmet alan kuruma karşı mevzuattan doğan yükümlülüklerin yerine getirilmesi; uyuşmazlık halinde ispat.
 
-5. AKTARIM
-Verileriniz, yasal zorunluluk halleri dışında üçüncü taraflarla paylaşılmaz. Kurum çalışanları arasında yalnızca ilgili görev sahiplerine erişim verilir.
+5. HUKUKİ SEBEP
+Genel nitelikli verileriniz için: sözleşmenin kurulması ve ifası (KVKK m.5/2-c), hukuki yükümlülüğün yerine getirilmesi (m.5/2-ç) ve veri sorumlusunun meşru menfaati (m.5/2-f).
+Özel nitelikli verileriniz için: açık rızanız (KVKK m.6/2).
 
-6. HAKLARINIZ
-KVKK madde 11 kapsamında verilerinize erişme, düzeltilmesini isteme, silinmesini isteme ve işlenmesine itiraz etme haklarına sahipsiniz. Bu haklarınızı kullanmak için kurumla iletişime geçebilirsiniz.
+6. AKTARIM — KİMLER GÖREBİLİR
+Önemli: Bu platformun amacı belge uygunluğunuzun hizmet alan kuruma gösterilmesidir. Verileriniz şu taraflarla paylaşılır:
+  a) Katıldığınız kurumun yetkili yöneticileri ve belge onayından sorumlu sistem yöneticileri.
+  b) Kurumunuzun iş ortaklığı kurduğu hizmet alan kurumlar (örneğin okul, fabrika) — YALNIZCA o iş ortaklığının kapsamına açıkça eklenmişseniz. Kapsam dışındaysanız adınız ve belgeleriniz o kuruma hiçbir şekilde görünmez.
+  c) Hizmet alan kuruma, kural olarak belgelerinizin uygunluk durumu (tamam / eksik ve eksiğin gerekçesi) gösterilir.
+  d) Yetkili kamu kurum ve kuruluşlarına, mevzuattan doğan talep halinde.
+Verileriniz yurt dışına aktarılmaz.
 
-7. SAKLAMA SÜRESİ
-Verileriniz, filo üyeliğiniz süresince ve ilgili mevzuatın öngördüğü asgari süreler boyunca saklanır.`,
+7. TOPLAMA YÖNTEMİ
+Verileriniz, platform üzerinden kendiniz tarafından elektronik ortamda yüklenerek toplanır.
+
+8. SAKLAMA SÜRESİ
+Verileriniz, filo üyeliğiniz süresince saklanır. Üyeliğiniz sona erdikten sonra, ispat yükümlülüğü ve zamanaşımı süreleri dikkate alınarak ilgili mevzuatın öngördüğü süre boyunca muhafaza edilir; bu sürenin sonunda silinir veya anonim hale getirilir. Sözleşme kabul kayıtları, kabul anındaki metin içeriğiyle birlikte ispat amacıyla saklanır.
+
+9. HAKLARINIZ
+KVKK madde 11 uyarınca; verilerinizin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme, işlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme, eksik veya yanlış işlenmişse düzeltilmesini, şartları oluştuğunda silinmesini veya yok edilmesini isteme, bu işlemlerin verilerinizin aktarıldığı üçüncü kişilere bildirilmesini isteme, münhasıran otomatik sistemlerle analiz edilmesi sonucu aleyhinize bir sonuç doğmasına itiraz etme ve zarara uğramanız halinde zararın giderilmesini talep etme haklarına sahipsiniz.
+Taleplerinizi, veri sorumlusu kuruma yazılı olarak veya kurumun bildirdiği iletişim kanalları üzerinden iletebilirsiniz.
+
+10. AÇIK RIZA BEYANI
+Yukarıdaki 3. maddede sayılan sağlık raporu, psikoteknik rapor ve adli sicil kaydına ilişkin özel nitelikli kişisel verilerimin, 4. maddede belirtilen amaçlarla işlenmesine ve 6. maddede belirtilen taraflarla paylaşılmasına açık rızam vardır.
+Açık rızanızı dilediğiniz zaman geri alabilirsiniz. Ancak bu belgeler mevzuat gereği şoför uygunluğunun ön şartı olduğundan, rızanın geri alınması halinde filo üyeliğinizin sürdürülmesi mümkün olmayabilir.`,
   },
   partnership: {
     title: 'Kurumlar Arası İş Ortaklığı Sözleşmesi',
@@ -276,19 +296,29 @@ Aracınızı kaydettirdiğiniz kurum, verileriniz için veri sorumlusu sıfatın
 Aracınıza ilişkin plaka, marka, model, yıl, teknik özellikler, ruhsat ve sigorta bilgileri ile bu belgelerin geçerlilik tarihleri. Ayrıca sizinle iletişim için ad-soyad ve iletişim bilgileriniz.
 
 3. İŞLEME AMACI
-Filo yönetimi, operasyonel güvenlik, yasal yükümlülüklerin yerine getirilmesi ve belge geçerlilik sürelerinin takibi.
+Filo yönetimi; aracın mevzuata uygunluğunun denetimi; ruhsat, sigorta, muayene ve izin belgelerinin geçerlilik sürelerinin takibi ve süre dolmadan uyarı gönderilmesi; hizmet alan kuruma karşı yükümlülüklerin yerine getirilmesi; uyuşmazlık halinde ispat.
 
 4. HUKUKİ SEBEP
-Sözleşmenin kurulması ve ifası, yasal yükümlülük, meşru menfaat.
+Sözleşmenin kurulması ve ifası (KVKK m.5/2-c), hukuki yükümlülüğün yerine getirilmesi (m.5/2-ç) ve veri sorumlusunun meşru menfaati (m.5/2-f).
 
-5. AKTARIM
-Verileriniz, yasal zorunluluk halleri dışında üçüncü taraflarla paylaşılmaz.
+5. AKTARIM — KİMLER GÖREBİLİR
+Önemli: Bu platformun amacı aracınızın belge uygunluğunun hizmet alan kuruma gösterilmesidir. Verileriniz şu taraflarla paylaşılır:
+  a) Aracınızı kaydettirdiğiniz kurumun yetkili yöneticileri ve belge onayından sorumlu sistem yöneticileri.
+  b) Kurumunuzun iş ortaklığı kurduğu hizmet alan kurumlar — YALNIZCA aracınız o iş ortaklığının kapsamına açıkça eklenmişse. Kapsam dışındaysa aracınız ve belgeleri o kuruma görünmez.
+  c) Yetkili kamu kurum ve kuruluşlarına, mevzuattan doğan talep halinde.
+Verileriniz yurt dışına aktarılmaz.
 
-6. HAKLARINIZ
-KVKK madde 11 kapsamında verilerinize erişme, düzeltilmesini isteme, silinmesini isteme ve işlenmesine itiraz etme haklarına sahipsiniz.
+6. TOPLAMA YÖNTEMİ
+Verileriniz, platform üzerinden kendiniz tarafından elektronik ortamda yüklenerek toplanır.
 
 7. SAKLAMA SÜRESİ
-Verileriniz, araç filo üyeliğiniz süresince ve ilgili mevzuatın öngördüğü asgari süreler boyunca saklanır.`,
+Verileriniz, aracınızın filo üyeliği süresince saklanır. Üyelik sona erdikten sonra, ispat yükümlülüğü ve zamanaşımı süreleri dikkate alınarak ilgili mevzuatın öngördüğü süre boyunca muhafaza edilir; bu sürenin sonunda silinir veya anonim hale getirilir.
+
+8. HAKLARINIZ
+KVKK madde 11 uyarınca; verilerinizin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme, işlenme amacını öğrenme, eksik veya yanlış işlenmişse düzeltilmesini, şartları oluştuğunda silinmesini veya yok edilmesini isteme, bu işlemlerin verilerinizin aktarıldığı üçüncü kişilere bildirilmesini isteme ve zarara uğramanız halinde zararın giderilmesini talep etme haklarına sahipsiniz.
+Taleplerinizi, veri sorumlusu kuruma yazılı olarak veya kurumun bildirdiği iletişim kanalları üzerinden iletebilirsiniz.
+
+NOT: Araç sahibi olarak yüklediğiniz belgeler özel nitelikli kişisel veri içermez. Aynı zamanda şoför olarak filoya katılıyorsanız, sağlık raporu ve adli sicil kaydınız için ayrıca Şoför KVKK Aydınlatma Metni ve Açık Rıza Beyanı'nı onaylamanız gerekir.`,
   },
 };
 

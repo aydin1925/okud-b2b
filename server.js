@@ -185,6 +185,15 @@ app.get('/', (req, res) => {
     res.render('home', { title: 'Anasayfa' });
 });
 
+// KVKK aydınlatma metni — herkese açık, giriş gerektirmez.
+// İletişim adresi .env'den: canlıda KVKK_CONTACT_EMAIL ile gerçek adresi ver.
+app.get('/gizlilik', (req, res) => {
+    res.render('legal/privacy', {
+        title: 'Kişisel Verilerin Korunması',
+        contactEmail: process.env.KVKK_CONTACT_EMAIL || 'kvkk@filoskope.com',
+    });
+});
+
 // Public — herkese açık
 app.use(authWebRoutes);
 
