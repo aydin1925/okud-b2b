@@ -1,4 +1,16 @@
-require('dotenv').config();
+const dotenvResult = require('dotenv').config();
+
+// Saat dilimini süreç başında sabitle.
+// Sunucu UTC ise (çoğu VPS ve konteyner öyle) belge son geçerlilik hesapları,
+// "kaç gün kaldı" eşikleri ve gece taramasının tarihi 3 saat kayar.
+// node-cron zaten Europe/Istanbul kullanıyor (jobs/documentExpiryJob.js);
+// bu satır Date/süre hesaplarını da aynı hizaya getirir.
+//
+// Bilerek ortam değişkenine DEĞİL, yalnızca .env'e bakıyoruz: bazı imajlar
+// TZ=UTC'yi dışarıdan set eder ve "varsa ona saygı duy" yaklaşımı tam da
+// kaçınmak istediğimiz duruma düşürür. Başka bir dilim gerekiyorsa .env'e yaz.
+process.env.TZ = (dotenvResult.parsed && dotenvResult.parsed.TZ) || 'Europe/Istanbul';
+
 const express = require('express');
 const path = require('path');
 const session = require('express-session');
