@@ -1,4 +1,5 @@
 const DocumentService = require('../../services/DocumentService');
+const renderError = require('../../utils/renderError');
 
 async function uploadDriverDocument(req, res) {
   try {
@@ -12,7 +13,7 @@ async function uploadDriverDocument(req, res) {
     );
     res.redirect('/driver/profile');
   } catch (err) {
-    res.status(400).send(`Yükleme hatası: ${err.message}. <a href="/driver/profile">Geri dön</a>`);
+    renderError(res, { status: 400, message: `Yükleme hatası: ${err.message}`, backUrl: '/driver/profile' });
   }
 }
 
@@ -30,7 +31,11 @@ async function uploadVehicleDocument(req, res) {
     );
     res.redirect(`/vehicles/${vehicleId}`);
   } catch (err) {
-    res.status(400).send(`Yükleme hatası: ${err.message}. <a href="/vehicles/${vehicleId}">Geri dön</a>`);
+    renderError(res, {
+      status: 400,
+      message: `Yükleme hatası: ${err.message}`,
+      backUrl: `/vehicles/${vehicleId}`,
+    });
   }
 }
 
@@ -48,7 +53,10 @@ async function viewFile(req, res) {
     res.setHeader('Content-Disposition', `inline; filename*=UTF-8''${encodeURIComponent(file.filename)}`);
     res.sendFile(file.absolutePath);
   } catch (err) {
-    res.status(403).send('Belge görüntülenemedi. Yetkin olmayabilir ya da dosya bulunamadı.');
+    renderError(res, {
+      status: 403,
+      message: 'Belge görüntülenemedi. Yetkin olmayabilir ya da dosya bulunamadı.',
+    });
   }
 }
 

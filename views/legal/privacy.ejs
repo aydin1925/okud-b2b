@@ -1,0 +1,171 @@
+<%
+  // Herkese açık KVKK aydınlatma metni + çerez bilgilendirmesi.
+  // Platform (Filoskope) seviyesindeki metin — hesap verileri ve çerezler.
+  // Filoya katılırken gösterilen kurum bazlı metinler ayrıdır:
+  // utils/constants.js DEFAULT_CONTRACT_TEMPLATES (driver_kvkk / vehicle_owner_kvkk).
+%>
+
+<style>
+  .legal-wrap { max-width: 820px; margin: 0 auto; padding: 32px 20px 64px; }
+  .legal-eyebrow {
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0.2em;
+    text-transform: uppercase; color: #F59E0B; margin-bottom: 10px;
+  }
+  .legal-wrap h1 {
+    font-size: clamp(26px, 5vw, 38px); font-weight: 800; letter-spacing: -0.03em;
+    color: #0F2A4A; margin: 0 0 10px;
+  }
+  .legal-updated { font-size: 13px; color: #94A3B8; margin-bottom: 32px; }
+  .legal-card {
+    background: #fff; border: 1px solid rgba(15,23,42,0.07); border-radius: 18px;
+    padding: 28px 30px; box-shadow: 0 20px 44px -30px rgba(15,42,74,0.35);
+  }
+  .legal-card h2 {
+    font-size: 16.5px; font-weight: 800; color: #0F2A4A;
+    margin: 30px 0 10px; letter-spacing: -0.01em;
+  }
+  .legal-card h2:first-child { margin-top: 0; }
+  .legal-card p, .legal-card li { font-size: 14.8px; line-height: 1.68; color: #475569; }
+  .legal-card p { margin: 0 0 12px; }
+  .legal-card ul { margin: 0 0 12px; padding-left: 20px; }
+  .legal-card li { margin-bottom: 6px; }
+  .legal-card strong { color: #0F2A4A; font-weight: 700; }
+  .legal-note {
+    border-left: 3px solid #F59E0B; background: #FFFBEB;
+    padding: 14px 18px; border-radius: 0 10px 10px 0; margin: 0 0 18px;
+  }
+  .legal-note p { margin: 0; color: #78350F; }
+  .legal-table { width: 100%; border-collapse: collapse; margin: 0 0 14px; font-size: 14px; }
+  .legal-table th, .legal-table td {
+    text-align: left; padding: 9px 12px; border-bottom: 1px solid #E2E8F0; vertical-align: top;
+  }
+  .legal-table th { color: #0F2A4A; font-weight: 700; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .legal-table td { color: #475569; }
+</style>
+
+<div class="legal-wrap">
+  <div class="legal-eyebrow">KVKK</div>
+  <h1>Kişisel Verilerin Korunması ve Gizlilik</h1>
+  <p class="legal-updated">Son güncelleme: 10 Aralık 2026</p>
+
+  <div class="legal-card">
+
+    <div class="legal-note">
+      <p><strong>Bu metin platform hesabınızla ilgilidir.</strong> Bir kuruma ait filoya
+      katıldığınızda, belgelerinizin o kurum tarafından nasıl işleneceğini anlatan ayrı bir
+      aydınlatma metni ve açık rıza beyanı gösterilir; katılımı onaylamadan önce o metni de
+      okumanız gerekir.</p>
+    </div>
+
+    <h2>1. Veri sorumlusu ve veri işleyen</h2>
+    <p>Filoskope, kurumların filo belgelerini yönettiği bir yazılım platformudur. Platformda
+    işlenen belge verileri bakımından <strong>veri sorumlusu, belgeleri talep eden ve filoyu
+    yöneten kurumdur</strong>. Filoskope bu verileri kurumun talimatı doğrultusunda saklayan
+    ve işleyen <strong>veri işleyen</strong> sıfatıyla hareket eder.</p>
+    <p>Platforma ait hesap bilgileriniz (ad-soyad, e-posta, şifre özeti, oturum kayıtları)
+    bakımından ise veri sorumlusu Filoskope'tur.</p>
+
+    <h2>2. İşlenen veriler ve amaçları</h2>
+    <table class="legal-table">
+      <thead>
+        <tr><th>Veri</th><th>Amaç</th><th>Hukuki sebep</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Ad-soyad, e-posta</td>
+          <td>Hesap oluşturma, kimlik doğrulama, bildirim gönderme</td>
+          <td>Sözleşmenin ifası</td>
+        </tr>
+        <tr>
+          <td>Şifre özeti (hash)</td>
+          <td>Güvenli giriş</td>
+          <td>Sözleşmenin ifası</td>
+        </tr>
+        <tr>
+          <td>IP adresi, giriş ve işlem kayıtları</td>
+          <td>Güvenlik, kötüye kullanımın tespiti, işlem geçmişinin ispatı</td>
+          <td>Meşru menfaat</td>
+        </tr>
+        <tr>
+          <td>Yüklediğiniz belgeler ve geçerlilik tarihleri</td>
+          <td>Belge denetimi ve süre takibi</td>
+          <td>Kurumun belirlediği hukuki sebep</td>
+        </tr>
+        <tr>
+          <td>Sözleşme ve rıza kabul kayıtları</td>
+          <td>Kabulün ve kabul anındaki metnin ispatı</td>
+          <td>Hukuki yükümlülük, meşru menfaat</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>3. Özel nitelikli kişisel veriler</h2>
+    <p>Şoför olarak filoya katılmanız halinde, mevzuat gereği <strong>sağlık raporu,
+    psikoteknik değerlendirme raporu ve adli sicil kaydı</strong> istenebilir. Bunlar KVKK
+    madde 6 anlamında <strong>özel nitelikli kişisel veridir</strong> ve yalnızca
+    <strong>açık rızanızla</strong> işlenir. Açık rıza, filoya katılım adımında ayrıca
+    gösterilen metin onaylanarak alınır ve kabul kaydı saklanır.</p>
+    <p>Açık rızanızı dilediğiniz zaman geri alabilirsiniz. Bu belgeler sürücü uygunluğunun ön
+    şartı olduğundan, rızanın geri alınması filo üyeliğinin sürdürülmesini engelleyebilir.</p>
+
+    <h2>4. Verileriniz kimlerle paylaşılır</h2>
+    <p>Platformun amacı, belge uygunluğunuzun hizmet alan kuruma gösterilmesidir. Paylaşım
+    şu taraflarla sınırlıdır:</p>
+    <ul>
+      <li>Katıldığınız kurumun yetkili yöneticileri ve belge onayından sorumlu sistem yöneticileri.</li>
+      <li>Kurumunuzun iş ortaklığı kurduğu hizmet alan kurumlar — <strong>yalnızca o iş
+      ortaklığının kapsamına açıkça eklenmişseniz.</strong> Kapsam dışındaysanız adınız ve
+      belgeleriniz o kuruma hiçbir şekilde görünmez.</li>
+      <li>Yetkili kamu kurum ve kuruluşlarına, mevzuattan doğan talep halinde.</li>
+    </ul>
+    <p>Verileriniz pazarlama amacıyla kullanılmaz, satılmaz ve yurt dışına aktarılmaz.</p>
+
+    <h2>5. Saklama süresi</h2>
+    <p>Verileriniz, hesabınız ve filo üyeliğiniz devam ettiği sürece saklanır. Üyelik sona
+    erdikten sonra, ispat yükümlülüğü ve zamanaşımı süreleri dikkate alınarak ilgili
+    mevzuatın öngördüğü süre boyunca muhafaza edilir; sürenin sonunda silinir veya anonim
+    hale getirilir. Sözleşme ve rıza kabul kayıtları, kabul anındaki metin içeriğiyle
+    birlikte ispat amacıyla saklanır.</p>
+
+    <h2>6. Çerezler</h2>
+    <p>Platform yalnızca <strong>zorunlu çerezler</strong> kullanır; reklam, profilleme veya
+    üçüncü taraf takip çerezi kullanılmaz.</p>
+    <ul>
+      <li><strong>Oturum çerezi</strong> — giriş yaptığınızda kimliğinizi taşır. Oturum
+      süresi 8 saattir.</li>
+      <li><strong>CSRF çerezi</strong> — formlarınızın başka bir siteden sahte olarak
+      gönderilmesini engeller.</li>
+    </ul>
+    <p>Bu çerezler hizmetin çalışması için zorunlu olduğundan ayrıca onay alınmaz; çerezleri
+    tarayıcınızdan engellerseniz giriş yapamazsınız.</p>
+
+    <h2>7. Veri güvenliği</h2>
+    <p>Şifreler geri döndürülemez biçimde özetlenerek (bcrypt) saklanır. Bağlantı HTTPS ile
+    şifrelenir. Yüklenen belgeler doğrudan internete açık değildir; yalnızca yetkili
+    kullanıcılar uygulama üzerinden erişebilir. Belge onayı, filo değişikliği ve iş
+    ortaklığı işlemleri denetim kaydına yazılır.</p>
+
+    <h2>8. Haklarınız (KVKK madde 11)</h2>
+    <ul>
+      <li>Kişisel verilerinizin işlenip işlenmediğini öğrenme,</li>
+      <li>İşlenmişse buna ilişkin bilgi talep etme,</li>
+      <li>İşlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme,</li>
+      <li>Yurt içinde veya yurt dışında verilerin aktarıldığı üçüncü kişileri bilme,</li>
+      <li>Eksik veya yanlış işlenmişse düzeltilmesini isteme,</li>
+      <li>Şartları oluştuğunda silinmesini veya yok edilmesini isteme,</li>
+      <li>Düzeltme ve silme işlemlerinin verilerin aktarıldığı üçüncü kişilere bildirilmesini isteme,</li>
+      <li>Münhasıran otomatik sistemlerle analiz edilmesi sonucu aleyhinize bir sonuç
+      doğmasına itiraz etme,</li>
+      <li>Kanuna aykırı işleme sebebiyle zarara uğramanız halinde zararın giderilmesini talep etme.</li>
+    </ul>
+    <p>Belge verilerinize ilişkin taleplerinizi <strong>filoya katıldığınız kuruma</strong>,
+    platform hesabınıza ilişkin taleplerinizi aşağıdaki adrese iletebilirsiniz.</p>
+
+    <h2>9. İletişim</h2>
+    <p>
+      Filoskope<br>
+      E-posta: <strong><%= contactEmail %></strong>
+    </p>
+
+  </div>
+</div>

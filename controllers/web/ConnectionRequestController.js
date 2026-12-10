@@ -1,5 +1,6 @@
 const ConnectionRequestService = require('../../services/ConnectionRequestService');
 const { TARGET_TYPE_LABELS } = require('../../utils/constants');
+const renderError = require('../../utils/renderError');
 
 async function showList(req, res) {
   const requests = await ConnectionRequestService.listPendingForCompany(
@@ -47,7 +48,11 @@ async function cancel(req, res) {
     });
     res.redirect('/company/connections');
   } catch (err) {
-    res.status(400).send(`İptal hatası: ${err.message}. <a href="/company/connections">Geri dön</a>`);
+    renderError(res, {
+      status: 400,
+      message: `İptal hatası: ${err.message}`,
+      backUrl: '/company/connections',
+    });
   }
 }
 

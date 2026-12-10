@@ -4,7 +4,10 @@ const TokenService = require('./TokenService');
 const MailService = require('./MailService');
 const AuditService = require('./AuditService');
 const { assertStrongPassword } = require('../utils/password');
-const { TOKEN_TYPES, AUDIT_ACTIONS } = require('../utils/constants');
+const {
+    TOKEN_TYPES, AUDIT_ACTIONS,
+    LOGIN_MAX_FAILED_ATTEMPTS, LOGIN_LOCK_MINUTES,
+} = require('../utils/constants');
 
 const BCRYPT_COST = 10;
 
@@ -22,10 +25,64 @@ async function login({email, password}, ipAddress) {
         throw new Error("Email veya şifre yanlış");
     }
 
+    // --- Hesap bazlı kilit (migrations/029) --------------------------------
+    // IP+email rate limiter IP değiştirilince aşılabiliyor; bu sayaç hesabın
+    // kendisine bağlı, nereden gelirse gelsin geçerli.
+    let lockSecondsLeft = 0;
+    if (user.locked_until) {
+        lockSecondsLeft = await UserModel.lockSecondsLeft(user.id);
+        if (lockSecondsLeft === 0) {
+            // Kilit süresi dolmuş: sayacı sıfırla, temiz sayfa aç.
+            // (Sıfırlamazsak kilit bitiminden sonraki ilk hata anında yeniden kilitler.)
+            await UserModel.clearLoginFailures(user.id);
+        }
+    }
+
     const match = await bcrypt.compare(password, user.password_hash);
-    if(!match) {
+
+    if (lockSecondsLeft > 0) {
+        // Kilitliyken şifre DOĞRU olsa bile giriş yok.
+        //
+        // Kilit mesajını yalnızca şifreyi bilene gösteriyoruz. Yanlış şifreyle
+        // gelene her zaman aynı nötr mesaj gidiyor — aksi halde saldırgan
+        // 5 yanlış deneme yapıp "kilitlendi" yanıtından e-postanın kayıtlı
+        // olduğunu anlardı (user enumeration).
+        if (match) {
+            const minutes = Math.ceil(lockSecondsLeft / 60);
+            throw new Error(
+                `Çok fazla hatalı giriş denemesi nedeniyle hesabın geçici olarak kilitlendi. ` +
+                `${minutes} dakika sonra tekrar dene.`
+            );
+        }
+        // Kilitliyken sayacı ARTIRMIYORUZ: her yanlış deneme kilidi uzatsaydı
+        // saldırgan bir kullanıcıyı süresiz hizmet dışı bırakabilirdi (DoS).
         throw new Error('Email veya şifre yanlış');
     }
+
+    if(!match) {
+        const state = await UserModel.registerFailedLogin(user.id, {
+            threshold: LOGIN_MAX_FAILED_ATTEMPTS,
+            lockMinutes: LOGIN_LOCK_MINUTES,
+        });
+
+        // Bu deneme kilidi tetiklediyse audit'e yaz — süperadmin panelinde
+        // "bu hesaba saldırı denemesi var mı" sorusunun cevabı burada.
+        if (state.attempts >= LOGIN_MAX_FAILED_ATTEMPTS) {
+            AuditService.log({
+                actorUserId: user.id,
+                action: AUDIT_ACTIONS.AUTH_LOCKOUT,
+                entityType: 'user',
+                entityId: user.id,
+                metadata: { attempts: state.attempts, lockMinutes: LOGIN_LOCK_MINUTES },
+                ipAddress,
+            });
+        }
+
+        throw new Error('Email veya şifre yanlış');
+    }
+
+    // Başarılı giriş: sayaç sıfırlanır (5 hata + 1 doğru giriş = temiz hesap).
+    await UserModel.clearLoginFailures(user.id);
 
     AuditService.log({
         actorUserId: user.id,
@@ -35,7 +92,10 @@ async function login({email, password}, ipAddress) {
         ipAddress,
     });
 
-    const {password_hash, ...safeUser} = user;
+    // Hash ve kilit sayaçları session'a/şablona taşınmasın — iç mekanik.
+    const {
+        password_hash, failed_login_attempts, locked_until, ...safeUser
+    } = user;
     return safeUser;
 }
 

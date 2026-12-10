@@ -1,4 +1,5 @@
 const DocumentService = require('../../services/DocumentService');
+const renderError = require('../../utils/renderError');
 
 // req.body._return varsa oraya, yoksa fallback path'e yönlendirir.
 // Approvals hub'ından POST edilen form'lar _return ile /admin/approvals?tab=... yazar.
@@ -17,7 +18,7 @@ async function verify(req, res) {
     );
     res.redirect(backTo(req, '/admin/approvals'));
   } catch (err) {
-    res.status(400).send(`Onay hatası: ${err.message}`);
+    renderError(res, { status: 400, message: `Onay hatası: ${err.message}` });
   }
 }
 
@@ -31,7 +32,7 @@ async function reject(req, res) {
     );
     res.redirect(backTo(req, '/admin/approvals'));
   } catch (err) {
-    res.status(400).send(`Reddetme hatası: ${err.message}`);
+    renderError(res, { status: 400, message: `Reddetme hatası: ${err.message}` });
   }
 }
 

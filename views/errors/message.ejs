@@ -1,0 +1,117 @@
+<%
+  // Tek mesajlı genel hata sayfası — utils/renderError.js üzerinden çağrılır.
+  // Beklenen locals: status, message, backUrl, backLabel.
+  //
+  // DİKKAT: message aşağıda daima escape eden çıktı etiketiyle basılır,
+  // ham HTML olarak DEĞİL. Bu sayfaya düşen metinlerin içinde kullanıcı
+  // girdisi olabiliyor (plaka, kurum adı, dosya adı...); escape zorunlu.
+  const PRESETS = {
+    400: { eyebrow: 'Geçersiz işlem',  heading: 'Bu işlem tamamlanamadı', accent: '#F59E0B' },
+    403: { eyebrow: 'Yetki yok',       heading: 'Bu işleme yetkin yok',   accent: '#DC2626' },
+    404: { eyebrow: 'Bulunamadı',      heading: 'Aradığın şey burada değil', accent: '#0F2A4A' },
+    409: { eyebrow: 'Çakışma',         heading: 'Bu işlem şu an yapılamaz', accent: '#F59E0B' },
+    429: { eyebrow: 'Çok fazla istek', heading: 'Biraz yavaşlaman gerek',   accent: '#F59E0B' },
+    500: { eyebrow: 'Sunucu hatası',   heading: 'Bir şeyler ters gitti',    accent: '#DC2626' },
+  };
+  const p = PRESETS[status] || PRESETS[400];
+%>
+
+<style>
+  .errmsg-hero {
+    position: relative; min-height: 100vh; width: 100%;
+    display: flex; align-items: center; justify-content: center;
+    padding: 88px 24px 40px; overflow: hidden;
+    background-color: #FAFAF9;
+    background-image:
+      radial-gradient(60% 50% at 85% 15%, rgba(15,42,74,0.06), transparent 60%),
+      radial-gradient(55% 55% at 15% 90%, rgba(15,42,74,0.06), transparent 60%),
+      radial-gradient(rgba(15,42,74,0.05) 1px, transparent 1px);
+    background-size: auto, auto, 24px 24px;
+  }
+  .errmsg-brand {
+    position: absolute; top: 28px; left: 32px;
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 800; font-size: 17px; letter-spacing: -0.02em; color: #0F2A4A;
+  }
+  .errmsg-brand .mark {
+    width: 30px; height: 30px; border-radius: 9px; background: #0F2A4A; color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 14px; position: relative;
+  }
+  .errmsg-brand .mark::after {
+    content: ''; position: absolute; right: 4px; bottom: 4px;
+    width: 5px; height: 5px; border-radius: 999px; background: #F59E0B;
+  }
+  .errmsg-card {
+    position: relative; width: 100%; max-width: 520px; text-align: center;
+    background: #fff; border: 1px solid rgba(15,23,42,0.07); border-radius: 20px;
+    padding: 40px 36px 32px;
+    box-shadow: 0 24px 50px -28px rgba(15,42,74,0.35);
+  }
+  .errmsg-icon {
+    width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 22px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .errmsg-icon svg { width: 26px; height: 26px; }
+  .errmsg-eyebrow {
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0.2em;
+    text-transform: uppercase; margin-bottom: 10px;
+  }
+  .errmsg-title {
+    font-size: clamp(22px, 4vw, 29px); line-height: 1.15; font-weight: 800;
+    letter-spacing: -0.025em; color: #0F2A4A; margin: 0;
+  }
+  .errmsg-desc {
+    margin: 14px auto 0; font-size: 15px; line-height: 1.6; color: #475569;
+    max-width: 420px; word-break: break-word;
+  }
+  .errmsg-actions {
+    margin-top: 28px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .errmsg-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 13px 22px; border-radius: 12px; font-size: 14.5px; font-weight: 600;
+    transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+  }
+  .errmsg-btn svg { width: 16px; height: 16px; }
+  .errmsg-btn.primary { background: #0F2A4A; color: #fff; box-shadow: 0 12px 26px -14px rgba(15,42,74,0.6); }
+  .errmsg-btn.primary:hover { background: #143659; transform: translateY(-1px); }
+  .errmsg-btn.ghost { color: #475569; }
+  .errmsg-btn.ghost:hover { color: #0F172A; background: rgba(15,23,42,0.05); }
+  .errmsg-code {
+    margin-top: 24px; font-size: 12px; color: #94A3B8;
+  }
+  @media (min-width: 560px) {
+    .errmsg-actions { flex-direction: row; justify-content: center; }
+    .errmsg-btn { flex: 0 0 auto; }
+  }
+</style>
+
+<div class="errmsg-hero">
+  <a href="/" class="errmsg-brand"><span class="mark">F</span> Filoskope</a>
+
+  <div class="errmsg-card">
+    <div class="errmsg-icon" style="background: <%= p.accent %>1A; color: <%= p.accent %>;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path stroke-linecap="round" stroke-linejoin="round"
+              d="M12 9v3.75m0 3.5h.01M10.3 3.9 1.8 18.3A2 2 0 0 0 3.5 21.3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>
+      </svg>
+    </div>
+
+    <div class="errmsg-eyebrow" style="color: <%= p.accent %>;"><%= p.eyebrow %></div>
+    <h1 class="errmsg-title"><%= p.heading %></h1>
+    <p class="errmsg-desc"><%= message %></p>
+
+    <div class="errmsg-actions">
+      <a href="<%= backUrl %>" class="errmsg-btn primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/></svg>
+        <%= backLabel %>
+      </a>
+      <% if (showDashboardLink) { %>
+        <a href="/dashboard" class="errmsg-btn ghost">Panele dön</a>
+      <% } %>
+    </div>
+
+    <div class="errmsg-code">Hata <%= status %></div>
+  </div>
+</div>

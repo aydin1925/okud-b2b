@@ -1,6 +1,7 @@
 const CompanyPartnershipService = require('../../services/CompanyPartnershipService');
 const FleetReadinessService = require('../../services/FleetReadinessService');
 const PartnershipFleetScopeService = require('../../services/PartnershipFleetScopeService');
+const renderError = require('../../utils/renderError');
 
 const TYPE_LABEL = { provider: 'Hizmet Sağlayıcı', receiver: 'Hizmet Alan' };
 
@@ -49,9 +50,12 @@ async function showDetail(req, res) {
       typeLabels: TYPE_LABEL,
     });
   } catch (err) {
-    res.status(403).send(
-      `Erişim hatası: ${err.message}. <a href="/company/partnerships">İş Birliklerim</a>`
-    );
+    renderError(res, {
+      status: 403,
+      message: `Erişim hatası: ${err.message}`,
+      backUrl: '/company/partnerships',
+      backLabel: 'İş Birliklerim',
+    });
   }
 }
 
@@ -70,9 +74,12 @@ async function terminate(req, res) {
     );
     res.redirect('/company/partnerships');
   } catch (err) {
-    res.status(400).send(
-      `Fesih hatası: ${err.message}. <a href="/company/partnerships">İş Birliklerim</a>`
-    );
+    renderError(res, {
+      status: 400,
+      message: `Fesih hatası: ${err.message}`,
+      backUrl: '/company/partnerships',
+      backLabel: 'İş Birliklerim',
+    });
   }
 }
 
@@ -87,9 +94,12 @@ async function showFleetScope(req, res) {
       scope,
     });
   } catch (err) {
-    res.status(403).send(
-      `Erişim hatası: ${err.message}. <a href="/company/partnerships/${req.params.id}">Ortaklığa dön</a>`
-    );
+    renderError(res, {
+      status: 403,
+      message: `Erişim hatası: ${err.message}`,
+      backUrl: `/company/partnerships/${req.params.id}`,
+      backLabel: 'Ortaklığa dön',
+    });
   }
 }
 
@@ -107,9 +117,12 @@ async function updateFleetScope(req, res) {
     );
     res.redirect(`/company/partnerships/${partnershipId}/fleet-scope`);
   } catch (err) {
-    res.status(400).send(
-      `Kaydetme hatası: ${err.message}. <a href="/company/partnerships/${partnershipId}/fleet-scope">Geri</a>`
-    );
+    renderError(res, {
+      status: 400,
+      message: `Kaydetme hatası: ${err.message}`,
+      backUrl: `/company/partnerships/${partnershipId}/fleet-scope`,
+      backLabel: 'Geri',
+    });
   }
 }
 

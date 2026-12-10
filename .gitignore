@@ -15,6 +15,9 @@ package-lock.json.backup
 uploads/
 public/uploads/
 
+# Demo belgeleri — üretilen dosyalar: node scripts/make-demo-files.js
+demo-dosyalar/
+
 # Logs
 logs/
 *.log

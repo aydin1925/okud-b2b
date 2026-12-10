@@ -1,6 +1,7 @@
 const DriverProfileService = require('../../services/DriverProfileService');
 const DocumentService = require('../../services/DocumentService');
 const { DRIVER_DOCUMENT_TYPES, DOCUMENT_TYPE_LABELS, PERPETUAL_DOCUMENT_TYPES } = require('../../utils/constants');
+const renderError = require('../../utils/renderError');
 
 async function showMyProfile(req, res) {
     const profile = await DriverProfileService.getMyProfile(req.session.userId);
@@ -106,7 +107,11 @@ async function cancelUpdateRequest(req, res) {
         );
         res.redirect('/driver/profile');
     } catch (err) {
-        res.status(400).send(`İptal hatası: ${err.message}. <a href="/driver/profile">Geri dön</a>`);
+        renderError(res, {
+          status: 400,
+          message: `İptal hatası: ${err.message}`,
+          backUrl: '/driver/profile',
+        });
     }
 }
 
@@ -116,7 +121,12 @@ async function setActive(req, res) {
         await DriverProfileService.setActive(req.session.userId, active);
         res.redirect('/driver/profile');
     } catch (err) {
-        res.status(400).send(`Hata: ${err.message}. <a href="/driver/profile">Geri</a>`);
+        renderError(res, {
+          status: 400,
+          message: `Hata: ${err.message}`,
+          backUrl: '/driver/profile',
+          backLabel: 'Geri',
+        });
     }
 }
 
@@ -125,7 +135,12 @@ async function deleteProfile(req, res) {
         await DriverProfileService.softDelete(req.session.userId);
         res.redirect('/dashboard');
     } catch (err) {
-        res.status(400).send(`Silme hatası: ${err.message}. <a href="/driver/profile">Geri</a>`);
+        renderError(res, {
+          status: 400,
+          message: `Silme hatası: ${err.message}`,
+          backUrl: '/driver/profile',
+          backLabel: 'Geri',
+        });
     }
 }
 

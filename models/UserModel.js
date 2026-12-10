@@ -63,8 +63,69 @@ async function setEmailVerified(id) {
     return result.affectedRows;
 }
 
+// ---------------------------------------------------------------------
+// Giriş kilidi sayaçları (migrations/029)
+// Politika (eşik ve süre) servis katmanında; burada sadece sayma işi var.
+// ---------------------------------------------------------------------
+
+// Bir başarısız denemeyi sayaca ekler; eşiğe ulaşıldıysa aynı sorguda hesabı
+// lockMinutes kadar kilitler. Artırma ve kilitleme TEK UPDATE içinde yapılıyor:
+// iki ayrı sorgu olsaydı eşzamanlı denemeler aynı sayacı okuyup yarışabilirdi.
+// Döner: { attempts, locked_until } — denemeden SONRAKİ durum.
+async function registerFailedLogin(id, { threshold, lockMinutes }) {
+    // SIRA ÖNEMLİ: MySQL SET ifadelerini soldan sağa işler ve sonraki ifadeler
+    // kolonun GÜNCELLENMİŞ değerini görür. Bu yüzden locked_until ÖNCE geliyor —
+    // böylece CASE içindeki failed_login_attempts hâlâ eski değer ve
+    // "eski + 1 >= eşik" doğru karşılaştırmayı yapar.
+    // (Sıra ters olsaydı kolon bir kez artmış olurdu ve kilit bir deneme
+    //  erken, yani 5 yerine 4. hatada devreye girerdi.)
+    await db.query(
+        `UPDATE users
+            SET locked_until = CASE
+                    WHEN failed_login_attempts + 1 >= ?
+                    THEN DATE_ADD(NOW(), INTERVAL ? MINUTE)
+                    ELSE locked_until
+                END,
+                failed_login_attempts = failed_login_attempts + 1
+          WHERE id = ? AND deleted_at IS NULL`,
+        [threshold, lockMinutes, id]
+    );
+
+    const [rows] = await db.query(
+        `SELECT failed_login_attempts AS attempts, locked_until
+           FROM users WHERE id = ? LIMIT 1`,
+        [id]
+    );
+    return rows[0] || { attempts: 0, locked_until: null };
+}
+
+// Kilidin bitmesine kaç saniye kaldığını döner (kilit yoksa/geçtiyse 0).
+// Karşılaştırmayı MySQL yapıyor: NOW() ile locked_until aynı saat diliminde,
+// böylece Node'un yerel saat dilimi ne olursa olsun sonuç doğru.
+async function lockSecondsLeft(id) {
+    const [rows] = await db.query(
+        `SELECT GREATEST(0, TIMESTAMPDIFF(SECOND, NOW(), locked_until)) AS secs
+           FROM users WHERE id = ? LIMIT 1`,
+        [id]
+    );
+    return Number(rows[0] && rows[0].secs) || 0;
+}
+
+// Başarılı girişten sonra sayacı sıfırlar ve varsa kilidi kaldırır.
+// Sadece gerçekten değişiklik varsa yazar — her girişte gereksiz UPDATE atmasın.
+async function clearLoginFailures(id) {
+    const [result] = await db.query(
+        `UPDATE users
+            SET failed_login_attempts = 0, locked_until = NULL
+          WHERE id = ? AND (failed_login_attempts <> 0 OR locked_until IS NOT NULL)`,
+        [id]
+    );
+    return result.affectedRows;
+}
+
 module.exports = {
     findByEmail, create, findById,
     updateName, updateEmail, updatePasswordHash,
     setEmailVerified,
+    registerFailedLogin, lockSecondsLeft, clearLoginFailures,
 };
