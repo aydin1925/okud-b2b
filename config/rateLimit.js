@@ -76,4 +76,4 @@ const redeemLimiter = rateLimit({
   handler: tooMany('Çok fazla kod denemesi. Lütfen 15 dakika sonra tekrar deneyin.'),
 });
 
-module.exports = { loginLimiter, registerLimiter, forgotLimiter, redeemLimiter };
+module.exports = { loginLimiter, registerLimiter, forgotLimiter, redeemLimiter, safeBackLink };
