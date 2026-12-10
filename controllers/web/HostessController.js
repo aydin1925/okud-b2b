@@ -1,6 +1,7 @@
 const HostessProfileService = require('../../services/HostessProfileService');
 const VehicleProfileService = require('../../services/VehicleProfileService');
 const DocumentService = require('../../services/DocumentService');
+const renderError = require('../../utils/renderError');
 const {
   HOSTESS_DOCUMENT_TYPES,
   DOCUMENT_TYPE_LABELS,
@@ -56,7 +57,12 @@ async function assignExisting(req, res) {
     await HostessProfileService.assignToVehicle(req.session.userId, hostessId, vehicleId);
     res.redirect(`/hostess/${hostessId}`);
   } catch (err) {
-    res.status(400).send(`Atama hatası: ${err.message}. <a href="/hostess/create">Geri</a>`);
+    renderError(res, {
+      status: 400,
+      message: `Atama hatası: ${err.message}`,
+      backUrl: '/hostess/create',
+      backLabel: 'Geri',
+    });
   }
 }
 
@@ -67,7 +73,12 @@ async function setActive(req, res) {
     await HostessProfileService.setActive(req.session.userId, hostessId, active);
     res.redirect(`/hostess/${hostessId}`);
   } catch (err) {
-    res.status(400).send(`Hata: ${err.message}. <a href="/hostess/${hostessId}">Geri</a>`);
+    renderError(res, {
+      status: 400,
+      message: `Hata: ${err.message}`,
+      backUrl: `/hostess/${hostessId}`,
+      backLabel: 'Geri',
+    });
   }
 }
 
@@ -77,7 +88,12 @@ async function deleteHostess(req, res) {
     await HostessProfileService.softDelete(req.session.userId, hostessId);
     res.redirect('/hostess');
   } catch (err) {
-    res.status(400).send(`Silme hatası: ${err.message}. <a href="/hostess/${hostessId}">Geri</a>`);
+    renderError(res, {
+      status: 400,
+      message: `Silme hatası: ${err.message}`,
+      backUrl: `/hostess/${hostessId}`,
+      backLabel: 'Geri',
+    });
   }
 }
 
@@ -104,7 +120,12 @@ async function showDetail(req, res) {
       perpetualTypes: PERPETUAL_DOCUMENT_TYPES,
     });
   } catch (err) {
-    res.status(403).send(`Erişim hatası: ${err.message}. <a href="/hostess">Hosteslerim</a>`);
+    renderError(res, {
+      status: 403,
+      message: `Erişim hatası: ${err.message}`,
+      backUrl: '/hostess',
+      backLabel: 'Hosteslerim',
+    });
   }
 }
 
@@ -117,7 +138,12 @@ async function updateSafeFields(req, res) {
     });
     res.redirect(`/hostess/${hostessId}`);
   } catch (err) {
-    res.status(400).send(`Güncelleme hatası: ${err.message}. <a href="/hostess/${hostessId}">Geri</a>`);
+    renderError(res, {
+      status: 400,
+      message: `Güncelleme hatası: ${err.message}`,
+      backUrl: `/hostess/${hostessId}`,
+      backLabel: 'Geri',
+    });
   }
 }
 
@@ -130,7 +156,12 @@ async function uploadDocument(req, res) {
     );
     res.redirect(`/hostess/${hostessId}`);
   } catch (err) {
-    res.status(400).send(`Yükleme hatası: ${err.message}. <a href="/hostess/${hostessId}">Geri</a>`);
+    renderError(res, {
+      status: 400,
+      message: `Yükleme hatası: ${err.message}`,
+      backUrl: `/hostess/${hostessId}`,
+      backLabel: 'Geri',
+    });
   }
 }
 

@@ -1,4 +1,5 @@
 const PartnershipRedeemService = require('../../services/PartnershipRedeemService');
+const renderError = require('../../utils/renderError');
 
 function showForm(req, res) {
   res.render('partnerships/redeem', {
@@ -41,9 +42,12 @@ async function confirm(req, res) {
       result,
     });
   } catch (err) {
-    res.status(400).send(
-      `Katılım hatası: ${err.message}. <a href="/partnerships/redeem">Tekrar dene</a>`
-    );
+    renderError(res, {
+      status: 400,
+      message: `Katılım hatası: ${err.message}`,
+      backUrl: '/partnerships/redeem',
+      backLabel: 'Tekrar dene',
+    });
   }
 }
 
@@ -56,9 +60,12 @@ async function reject(req, res) {
     });
     res.render('partnerships/redeem_rejected', { title: 'Davet Reddedildi' });
   } catch (err) {
-    res.status(400).send(
-      `Reddetme hatası: ${err.message}. <a href="/partnerships/redeem">Tekrar dene</a>`
-    );
+    renderError(res, {
+      status: 400,
+      message: `Reddetme hatası: ${err.message}`,
+      backUrl: '/partnerships/redeem',
+      backLabel: 'Tekrar dene',
+    });
   }
 }
 
@@ -77,9 +84,12 @@ async function rejectWithNotice(req, res) {
       title: 'Davet Reddedildi ve Karşı Taraf Bilgilendirildi',
     });
   } catch (err) {
-    res.status(400).send(
-      `Reddetme hatası: ${err.message}. <a href="/partnerships/redeem">Tekrar dene</a>`
-    );
+    renderError(res, {
+      status: 400,
+      message: `Reddetme hatası: ${err.message}`,
+      backUrl: '/partnerships/redeem',
+      backLabel: 'Tekrar dene',
+    });
   }
 }
 

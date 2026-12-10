@@ -1,4 +1,5 @@
 const CompanyDocumentRequirementService = require('../../services/CompanyDocumentRequirementService');
+const renderError = require('../../utils/renderError');
 const {
   DRIVER_DOCUMENT_TYPES,
   VEHICLE_DOCUMENT_TYPES,
@@ -40,7 +41,12 @@ async function save(req, res) {
 
     res.redirect(`/company/document-requirements?flash=saved-${targetType}`);
   } catch (err) {
-    res.status(400).send(`Kaydetme hatası: ${err.message}. <a href="/company/document-requirements">Geri</a>`);
+    renderError(res, {
+      status: 400,
+      message: `Kaydetme hatası: ${err.message}`,
+      backUrl: '/company/document-requirements',
+      backLabel: 'Geri',
+    });
   }
 }
 

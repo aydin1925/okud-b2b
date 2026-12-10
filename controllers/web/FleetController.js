@@ -1,4 +1,5 @@
 const FleetOverviewService = require('../../services/FleetOverviewService');
+const renderError = require('../../utils/renderError');
 
 async function showDrivers(req, res) {
   const { members, stats } = await FleetOverviewService.listDrivers(res.locals.currentCompany.id);
@@ -31,7 +32,12 @@ async function showDriverDetail(req, res) {
       detail,
     });
   } catch (err) {
-    res.status(403).send(`Erişim hatası: ${err.message}. <a href="/company/fleet/drivers">Filoya dön</a>`);
+    renderError(res, {
+      status: 403,
+      message: `Erişim hatası: ${err.message}`,
+      backUrl: '/company/fleet/drivers',
+      backLabel: 'Filoya dön',
+    });
   }
 }
 
@@ -46,7 +52,12 @@ async function showVehicleDetail(req, res) {
       detail,
     });
   } catch (err) {
-    res.status(403).send(`Erişim hatası: ${err.message}. <a href="/company/fleet/vehicles">Filoya dön</a>`);
+    renderError(res, {
+      status: 403,
+      message: `Erişim hatası: ${err.message}`,
+      backUrl: '/company/fleet/vehicles',
+      backLabel: 'Filoya dön',
+    });
   }
 }
 
@@ -63,7 +74,12 @@ async function pauseMember(req, res) {
     );
     res.redirect(`/company/fleet/${req.params.type}/${memberId}`);
   } catch (err) {
-    res.status(400).send(`Hata: ${err.message}. <a href="/company/fleet/${req.params.type}">Filoya dön</a>`);
+    renderError(res, {
+      status: 400,
+      message: `Hata: ${err.message}`,
+      backUrl: `/company/fleet/${req.params.type}`,
+      backLabel: 'Filoya dön',
+    });
   }
 }
 
@@ -76,7 +92,12 @@ async function resumeMember(req, res) {
     );
     res.redirect(`/company/fleet/${req.params.type}/${memberId}`);
   } catch (err) {
-    res.status(400).send(`Hata: ${err.message}. <a href="/company/fleet/${req.params.type}">Filoya dön</a>`);
+    renderError(res, {
+      status: 400,
+      message: `Hata: ${err.message}`,
+      backUrl: `/company/fleet/${req.params.type}`,
+      backLabel: 'Filoya dön',
+    });
   }
 }
 

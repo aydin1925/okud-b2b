@@ -1,5 +1,6 @@
 const ContractTemplateService = require('../../services/ContractTemplateService');
 const { CONTRACT_TYPE_LABELS, CONTRACT_TYPES } = require('../../utils/constants');
+const renderError = require('../../utils/renderError');
 
 const VALID_TYPES = Object.values(CONTRACT_TYPES);
 
@@ -15,7 +16,7 @@ async function showList(req, res) {
 async function showEdit(req, res) {
   const type = req.params.type;
   if (!VALID_TYPES.includes(type)) {
-    return res.status(404).send('Bilinmeyen sözleşme türü.');
+    return renderError(res, { status: 404, message: 'Bilinmeyen sözleşme türü.' });
   }
   const template = await ContractTemplateService.getEffective(res.locals.currentCompany.id, type);
   res.render('contracts/edit', {
@@ -30,7 +31,7 @@ async function showEdit(req, res) {
 async function update(req, res) {
   const type = req.params.type;
   if (!VALID_TYPES.includes(type)) {
-    return res.status(404).send('Bilinmeyen sözleşme türü.');
+    return renderError(res, { status: 404, message: 'Bilinmeyen sözleşme türü.' });
   }
   try {
     await ContractTemplateService.save(res.locals.currentCompany.id, type, {
@@ -53,7 +54,7 @@ async function update(req, res) {
 async function reset(req, res) {
   const type = req.params.type;
   if (!VALID_TYPES.includes(type)) {
-    return res.status(404).send('Bilinmeyen sözleşme türü.');
+    return renderError(res, { status: 404, message: 'Bilinmeyen sözleşme türü.' });
   }
   await ContractTemplateService.resetToDefault(res.locals.currentCompany.id, type);
   res.redirect('/company/contracts');

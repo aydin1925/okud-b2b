@@ -1,4 +1,5 @@
 const AdminVehicleUpdateService = require('../../services/AdminVehicleUpdateService');
+const renderError = require('../../utils/renderError');
 
 function backTo(req, fallback) {
   const ret = req.body && req.body._return;
@@ -13,7 +14,12 @@ async function approve(req, res) {
     );
     res.redirect(backTo(req, '/admin/approvals'));
   } catch (err) {
-    res.status(400).send(`Onay hatası: ${err.message}. <a href="/admin/approvals">Geri</a>`);
+    renderError(res, {
+      status: 400,
+      message: `Onay hatası: ${err.message}`,
+      backUrl: '/admin/approvals',
+      backLabel: 'Geri',
+    });
   }
 }
 
@@ -24,7 +30,12 @@ async function reject(req, res) {
     );
     res.redirect(backTo(req, '/admin/approvals'));
   } catch (err) {
-    res.status(400).send(`Reddetme hatası: ${err.message}. <a href="/admin/approvals">Geri</a>`);
+    renderError(res, {
+      status: 400,
+      message: `Reddetme hatası: ${err.message}`,
+      backUrl: '/admin/approvals',
+      backLabel: 'Geri',
+    });
   }
 }
 

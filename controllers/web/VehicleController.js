@@ -1,6 +1,7 @@
 const VehicleProfileService = require('../../services/VehicleProfileService');
 const DocumentService = require('../../services/DocumentService');
 const { VEHICLE_DOCUMENT_TYPES, DOCUMENT_TYPE_LABELS, PERPETUAL_DOCUMENT_TYPES } = require('../../utils/constants');
+const renderError = require('../../utils/renderError');
 
 async function showList(req, res) {
     const all = await VehicleProfileService.listForUser(req.session.userId);
@@ -62,7 +63,12 @@ async function showDetail(req, res) {
             pendingRequest,
         });
     } catch (err) {
-        res.status(403).send(`Erişim hatası: ${err.message}. <a href="/vehicles">Araçlarım</a>`);
+        renderError(res, {
+          status: 403,
+          message: `Erişim hatası: ${err.message}`,
+          backUrl: '/vehicles',
+          backLabel: 'Araçlarım',
+        });
     }
 }
 
@@ -79,7 +85,12 @@ async function showEditForm(req, res) {
             formData: vehicle,
         });
     } catch (err) {
-        res.status(403).send(`Erişim hatası: ${err.message}. <a href="/vehicles">Araçlarım</a>`);
+        renderError(res, {
+          status: 403,
+          message: `Erişim hatası: ${err.message}`,
+          backUrl: '/vehicles',
+          backLabel: 'Araçlarım',
+        });
     }
 }
 
@@ -116,7 +127,7 @@ async function updateVehicle(req, res) {
                 formData: { ...vehicle, ...req.body },
             });
         } catch (innerErr) {
-            res.status(500).send(`Hata: ${err.message}`);
+            renderError(res, { status: 500, message: `Hata: ${err.message}` });
         }
     }
 }
@@ -128,7 +139,12 @@ async function cancelUpdateRequest(req, res) {
         );
         res.redirect(`/vehicles/${req.params.id}`);
     } catch (err) {
-        res.status(400).send(`İptal hatası: ${err.message}. <a href="/vehicles/${req.params.id}">Geri</a>`);
+        renderError(res, {
+          status: 400,
+          message: `İptal hatası: ${err.message}`,
+          backUrl: `/vehicles/${req.params.id}`,
+          backLabel: 'Geri',
+        });
     }
 }
 
@@ -139,7 +155,12 @@ async function setActive(req, res) {
         await VehicleProfileService.setActive(req.session.userId, vehicleId, active);
         res.redirect(`/vehicles/${vehicleId}`);
     } catch (err) {
-        res.status(400).send(`Hata: ${err.message}. <a href="/vehicles/${vehicleId}">Geri</a>`);
+        renderError(res, {
+          status: 400,
+          message: `Hata: ${err.message}`,
+          backUrl: `/vehicles/${vehicleId}`,
+          backLabel: 'Geri',
+        });
     }
 }
 
@@ -149,7 +170,12 @@ async function deleteVehicle(req, res) {
         await VehicleProfileService.softDelete(req.session.userId, vehicleId);
         res.redirect('/vehicles');
     } catch (err) {
-        res.status(400).send(`Silme hatası: ${err.message}. <a href="/vehicles/${vehicleId}">Geri</a>`);
+        renderError(res, {
+          status: 400,
+          message: `Silme hatası: ${err.message}`,
+          backUrl: `/vehicles/${vehicleId}`,
+          backLabel: 'Geri',
+        });
     }
 }
 

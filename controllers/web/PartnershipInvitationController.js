@@ -1,4 +1,5 @@
 const PartnershipInvitationService = require('../../services/PartnershipInvitationService');
+const renderError = require('../../utils/renderError');
 
 const TARGET_TYPE_LABELS = {
   provider: 'Hizmet Sağlayıcı (Kooperatif/Taşeron)',
@@ -77,9 +78,11 @@ async function cancel(req, res) {
     });
     res.redirect('/company/partnerships/invitations');
   } catch (err) {
-    res.status(400).send(
-      `İptal hatası: ${err.message}. <a href="/company/partnerships/invitations">Geri dön</a>`
-    );
+    renderError(res, {
+      status: 400,
+      message: `İptal hatası: ${err.message}`,
+      backUrl: '/company/partnerships/invitations',
+    });
   }
 }
 
