@@ -8,7 +8,18 @@ const nodemailer = require('nodemailer');
 let transporter = null;
 let configWarned = false;
 
+// Gerçek gönderimi kapatan güvenlik anahtarı.
+//
+// Geliştirme makinesinde .env içinde canlı SMTP bilgileri duruyor. Demo
+// verisindeki adresler gerçek olabilir ve bir tarama veya test çalıştırmak
+// onlara gerçekten mail gönderir. MAIL_DRY_RUN=true iken mailler yalnızca
+// console'a yazılır; uygulama akışı değişmez, "gönderildi" kaydı yine düşer.
+function isDryRun() {
+  return String(process.env.MAIL_DRY_RUN).toLowerCase() === 'true';
+}
+
 function isConfigured() {
+  if (isDryRun()) return false; // console fallback'ine düş
   return !!(process.env.MAIL_HOST && process.env.MAIL_USER && process.env.MAIL_PASS);
 }
 
@@ -42,7 +53,9 @@ async function send({ to, subject, body, html }) {
   // Env yoksa eski davranış: dev'de console'a yaz, hata verme
   if (!isConfigured()) {
     if (!configWarned) {
-      console.warn('[MAIL] SMTP env eksik — dev fallback: console.log');
+      console.warn(isDryRun()
+        ? '[MAIL] MAIL_DRY_RUN=true — mailler gönderilmiyor, console.log'
+        : '[MAIL] SMTP env eksik — dev fallback: console.log');
       configWarned = true;
     }
     console.log('------------------------');
